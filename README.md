@@ -284,7 +284,9 @@ is the snapshot of 24 August, kept as history.)
 writes `toontalk-3d.canvas.html` (not committed): the release with its pack inside, to paste
 into a Gemini Canvas, where Marty thinks -- and Draw paints -- on Gemini with no key, for
 anyone signed in to Google in Chrome. In Edge, the brain built into the browser is named for
-what it is: Microsoft's Aion Instruct, not Gemini Nano.
+what it is: Microsoft's Aion Instruct, not Gemini Nano. And the "in this browser" brain
+can now be Google's Gemma 4 E2B (2.3 GB, run on WebGPU by LiteRT-LM), beside Qwen, Llama
+and Phi.
 
 **Error reports (7 November).** When the workshop runs into an error, a small
 notice asks whether to send Ken a report (Sentry); nothing is sent unless the

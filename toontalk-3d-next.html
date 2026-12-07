@@ -1723,8 +1723,13 @@ have without handing out a key. Being small, it cannot hold the whole manual at
 once, so he is handed the sections your question is about rather than all of
 them — he is likelier to say he is unsure than the larger brains are.
 
+In Edge the same choice is Microsofts Aion Instruct,
+the small model built into desktop Edge where its Prompt API is turned on. It
+works the same way — no key, nothing leaves the machine — and the
+panel names whichever model your browser has.
+
 A model in this browser is the experimental choice: an open model
-(Qwen, Llama or Phi) runs on your computers own graphics card, so again
+(Qwen, Llama, Phi, or Googles Gemma 4 E2B) runs on your computers own graphics card, so again
 there is no key and nothing leaves the machine. It needs a browser with WebGPU
 and a graphics card with several gigabytes of memory; the panel lists the
 models with their sizes, and a button downloads the one you pick (a few
@@ -25700,6 +25705,21 @@ async function martyManualText() {
 // is given has to be chosen rather than piled on. See manualFor below.
 const nanoAPI = () => (typeof LanguageModel !== 'undefined' ? LanguageModel
   : window.ai?.languageModel ?? null);
+// WHOSE MODEL IT IS (Ken, 7 Dec 2026). The same browser API, LanguageModel,
+// has a different model behind it in each browser: Chrome's is Gemini Nano,
+// Edge's is Microsoft's Aion Instruct. The API does not say which, so the page
+// goes by the browser's name -- and tells the model, since the manual's
+// "Gemini Nano" would otherwise have Aion Instruct answering under that name
+// (as it did in Ant Colony Lab). Anywhere else Chrome is the one to point at.
+const BUILTIN = (() => {
+  const brands = (navigator.userAgentData?.brands || []).map(b => b.brand).join(' ');
+  if (/Microsoft Edge/.test(brands) || /\bEdg\//.test(navigator.userAgent)) {
+    return { model: 'Aion Instruct', browser: 'Edge', inside: 'Microsoft\u2019s Aion Instruct inside Edge',
+      Inside: 'Microsoft\u2019s Aion Instruct inside Edge', where: ' (where its Prompt API is turned on)',
+      note: 'Your brain right now is Aion Instruct, Microsoft\u2019s small model built into Edge. Where the manual says Gemini Nano, that is the model built into Chrome; if asked what you are, say Aion Instruct, in Edge.' };
+  }
+  return { model: 'Gemini Nano', browser: 'Chrome', inside: 'the Gemini inside Chrome', Inside: 'The Gemini inside Chrome', where: '', note: '' };
+})();
 async function nanoState() {
   const api = nanoAPI();
   if (!api) return 'none';
@@ -25861,10 +25881,11 @@ async function nanoThink(sys, q, history = martyHistory, schema = null) {
     // Chrome starts the download only on a real click, and it is a big one --
     // so it is asked for plainly in the panel, never set off by a question.
     martySay(state === 'downloadable' || state === 'downloading'
-      ? 'Chrome has not fetched my brain yet — there is a button for it under “How Marty thinks”.'
-      : 'This machine cannot run the brain built into Chrome. Give me a key, or pick another brain.');
+      ? BUILTIN.browser + ' has not fetched my brain yet — there is a button for it under “How Marty thinks”.'
+      : 'This machine cannot run the brain built into ' + BUILTIN.browser + '. Give me a key, or pick another brain.');
     return null;
   }
+  if (BUILTIN.note) sys = sys + '\n' + BUILTIN.note;
   const session = await api.create({
     initialPrompts: [{ role: 'system', content: sys },
       ...history.slice(-2).map(m => ({ role: m.role, content: m.content }))],
@@ -25893,18 +25914,83 @@ const LOCAL_MODELS = [
   { id: 'Qwen3-8B-q4f16_1-MLC', name: 'Qwen 3 (8B)', gb: 4.6, gpu: 6 },
   { id: 'Llama-3.1-8B-Instruct-q4f16_1-MLC', name: 'Llama 3.1 (8B)', gb: 4.5, gpu: 5 },
   { id: 'Phi-4-mini-instruct-q4f16_1-MLC', name: 'Phi-4 mini (3.8B)', gb: 2.2, gpu: 4 },
+  { id: 'gemma-4-E2B-it-litert', name: 'Gemma 4 E2B (Google, run by LiteRT-LM)', gb: 2.3, gpu: 3, litert: true },
 ];
 const LOCAL_CONTEXT = 8192;   // the hand's rules and listing are ~3,500 tokens; the models' default is 4,096
 const localModel = () => { const m = localStorage.getItem('tt3d.marty-model.local'); return LOCAL_MODELS.some(x => x.id === m) ? m : LOCAL_MODELS[0].id; };
 const localSpec = (id = localModel()) => LOCAL_MODELS.find(x => x.id === id) ?? LOCAL_MODELS[0];
 let localLib = null, localEngine = null, localLoaded = '', localLoading = null, localNote = '';
 async function localLibrary() { return localLib ??= await import(LOCAL_LIB); }
+// GEMMA 4 E2B (Ken, 6 Dec 2026): Google's small open model, run with Google's
+// LiteRT-LM library instead of WebLLM -- the same file and library as Harness
+// Kit's Gemma. LiteRT-LM 0.20.1 keeps no model cache of its own, so the page
+// keeps the file in its Cache storage. Text only here: the eyes stay off.
+const LITERT_LIB = 'https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/+esm';
+const GEMMA_FILE = { url: 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it-gpu.litertlm',
+  size: 2340870772, cache: 'tt3d-gemma' };
+const isLitert = (id = localModel()) => !!localSpec(id).litert;
+async function gemmaCached() {
+  try { const c = await caches.open(GEMMA_FILE.cache); return !!(await c.match(GEMMA_FILE.url)); } catch (e) { return false; }
+}
+async function gemmaDownload() {
+  const c = await caches.open(GEMMA_FILE.cache);
+  if (await c.match(GEMMA_FILE.url)) return c;
+  const res = await fetch(GEMMA_FILE.url);
+  if (!res.ok || !res.body) throw new Error('the download was refused (' + res.status + ')');
+  let got = 0, shown = -1;
+  const counted = res.body.pipeThrough(new TransformStream({ transform(chunk, ctl) {
+    got += chunk.length;
+    const p = Math.min(1, got / GEMMA_FILE.size), pc = Math.round(p * 100);
+    if (pc !== shown) { shown = pc; localProgress({ text: 'Downloading Gemma 4 E2B: ' + pc + '% of 2.3 GB', progress: p }); }
+    ctl.enqueue(chunk);
+  } }));
+  navigator.storage?.persist?.().catch(() => {});
+  await c.put(GEMMA_FILE.url, new Response(counted, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(GEMMA_FILE.size) } }));
+  return c;
+}
+async function gemmaEngine() {
+  const c = await gemmaDownload();
+  localProgress({ text: 'Starting Gemma 4 E2B on the graphics card (about 20 seconds)…', progress: 1 });
+  const L = await import(LITERT_LIB);
+  const model = await (await c.match(GEMMA_FILE.url)).blob();
+  const engine = await L.Engine.create({ model, backend: L.Backend.GPU_ARTISAN, mainExecutorSettings: { maxNumTokens: LOCAL_CONTEXT } });
+  return { litert: engine, unload: () => engine.delete() };
+}
+// Gemma's turn. For the hand ONE conversation runs on, as with WebLLM: the
+// rules are read once and each sentence only adds to it. LiteRT-LM has no JSON
+// schema to hold the reply to, so the hand's own parser has to find the plan.
+let gemmaConv = null;
+async function litertThink(sys, q, history, keep) {
+  const eng = localEngine.litert;
+  const cfg = (msgs) => ({ preface: { messages: [{ role: 'system', content: sys }, ...msgs] }, sessionConfig: { maxOutputTokens: 800 } });
+  const drop = () => { if (gemmaConv) { gemmaConv.conv.delete().catch(() => {}); gemmaConv = null; } };
+  let conv;
+  if (keep) {
+    if (gemmaConv && (gemmaConv.eng !== eng || gemmaConv.sys !== sys || gemmaConv.tokens + localTok(q) > LOCAL_CONTEXT - 1400)) drop();
+    if (!gemmaConv) gemmaConv = { eng, sys, conv: await eng.createConversation(cfg([])), tokens: localTok(sys) };
+    conv = gemmaConv.conv;
+  } else conv = await eng.createConversation(cfg(history.slice(-2).map(m => ({ role: m.role, content: m.content }))));
+  const t0 = performance.now();
+  let content = '';
+  try {
+    const r = await conv.sendMessage({ role: 'user', content: q });
+    const c = r?.content;
+    content = typeof c === 'string' ? c : (c || []).map(p => p.text || '').join('');
+    if (keep) { if (r?.finish_reason === 'max_tokens') drop(); else gemmaConv.tokens = await conv.getTokenCount().catch(() => gemmaConv.tokens + localTok(q) + localTok(content)); }
+  } catch (e) { if (keep) drop(); throw e; }
+  finally { if (!keep) conv.delete().catch(() => {}); }
+  const ms = Math.round(performance.now() - t0);
+  console.info('[local] Gemma 4 E2B', ms + ' ms', keep ? gemmaConv?.tokens + ' tokens so far' : '');
+  window.__localLast = { ms, usage: null };
+  return content;
+}
 // WHERE THE BROWSER KEEPS IT: its Cache storage, or IndexedDB where that
 // refuses ("Failed to execute 'add' on 'Cache': Unexpected internal error",
 // two thirds of the way through a 2.4 GB download, in an embedded Chromium)
 const localIDB = () => { try { return localStorage.getItem('tt3d.local-idb') === '1'; } catch (e) { return false; } };
 const localAppConfig = (w, idb = localIDB()) => ({ ...w.prebuiltAppConfig, cacheBackend: idb ? 'indexeddb' : 'cache' });
 async function localCached(id = localModel()) {
+  if (isLitert(id)) return gemmaCached();
   try { const w = await localLibrary(); return await w.hasModelInCache(id, localAppConfig(w)); } catch (e) { return false; }
 }
 function localProgress(r) {
@@ -25917,7 +26003,7 @@ async function localLoad(id = localModel()) {
   if (localEngine && localLoaded === id) return localEngine;
   while (localLoading) { try { await localLoading; } catch (e) {} if (localEngine && localLoaded === id) return localEngine; }
   localLoading = (async () => {
-    const w = await localLibrary();
+    const w = isLitert(id) ? null : await localLibrary();
     if (localEngine) { try { await localEngine.unload(); } catch (e) {} localEngine = null; localLoaded = ''; }
     const chat = { context_window_size: LOCAL_CONTEXT };
     const make = async () => {
@@ -25931,7 +26017,8 @@ async function localLoad(id = localModel()) {
       return worker ? await w.CreateWebWorkerMLCEngine(worker, id, opts, chat) : await w.CreateMLCEngine(id, opts, chat);
     };
     let eng = null;
-    try { eng = await make(); }
+    if (isLitert(id)) eng = await gemmaEngine();
+    else try { eng = await make(); }
     catch (e) {
       if (localIDB() || !/Cache|internal error/i.test(String(e?.message || e))) throw e;
       console.warn('[local] the Cache storage refused; IndexedDB instead:', e);
@@ -25960,6 +26047,7 @@ async function localThink(sys, q, history = martyHistory, schema = null) {
     await localLoad(id);
   }
   const keep = history === handHistory;
+  if (localEngine.litert) return await litertThink(sys, q, history, keep);
   if (keep && (!localConv || localConv.sys !== sys || localConv.id !== id || localConv.tokens + localTok(q) > LOCAL_CONTEXT - 1400)) {
     localConv = { sys, id, msgs: [], tokens: localTok(sys) };   // a fresh start: the rules are read again
   }
@@ -25993,7 +26081,7 @@ const MARTY_PROVIDERS = {
   claude: { label: 'Claude', say: 'Claude', model: 'claude-sonnet-5' },
   openai: { label: 'ChatGPT (OpenAI)', say: 'ChatGPT', model: 'gpt-5.6-luna' },
   gemini: { label: 'Gemini', say: 'Gemini', model: 'gemini-3.8-flash' },
-  nano: { label: 'Gemini Nano (in Chrome, no key)', say: 'the Gemini inside Chrome',
+  nano: { label: BUILTIN.model + ' (in ' + BUILTIN.browser + ', no key)', say: BUILTIN.inside,
           model: '', keyless: true },
   local: { label: 'A model in this browser (WebLLM)', say: 'the model running in this browser',
            model: '', keyless: true },
@@ -26071,7 +26159,7 @@ function martyBrainText() {
   }
   if (p === 'nano') {
     return nanoAPI()
-      ? 'the Gemini built into Chrome — no key, and nothing you type leaves this machine'
+      ? BUILTIN.inside + ' — no key, and nothing you type leaves this machine'
       : 'his phrasebook — this browser has no built-in model. Desktop Chrome has one; '
         + 'elsewhere he needs a key, or pick another brain below';
   }
@@ -26267,7 +26355,7 @@ function martyOffline(q) {
   for (const [re, demo, line] of table) if (re.test(t)) return { say: line, demo };
   return { say: 'Without a brain I only know my demonstrations — ask me about: ' +
     Object.keys(MARTY_DEMOS).join(', ')
-    + '. Give me one in my panel — the Gemini inside Chrome needs no key — and I can really talk.', demo: null };
+    + '. Give me one in my panel — ' + BUILTIN.inside + ' needs no key — and I can really talk.', demo: null };
 }
 // While he is away thinking: the dots over his antenna (see advanceMarty), a
 // bubble that keeps its own counsel in the log, and a form that will not take
@@ -26364,18 +26452,18 @@ async function askMarty(q) {
           : e.kind === 'blocked'
           ? 'The keyless route was stopped before it left the page \u2014 this frame\u2019s '
             + 'own rules refuse to call out. Signing in would not help; nothing was '
-            + 'sent. Pick a brain with a key, or the Gemini inside Chrome.'
+            + 'sent. Pick a brain with a key, or ' + BUILTIN.inside + '.'
           : e.kind === 'signedout'
           ? 'The keyless route reached Claude and was turned away \u2014 ' + e.message + '. '
             + 'It borrows the claude.ai session of whoever is reading this, so it '
             + 'needs you signed in there.'
           : 'Claude answered, but not with an answer \u2014 ' + e.message + '.')
       : martyProv() === 'nano'
-      ? 'The little brain inside Chrome would not answer — ' + (e.message || e.name)
+      ? 'The little brain inside ' + BUILTIN.browser + ' would not answer — ' + (e.message || e.name)
         + '. My phrasebook it is; the demonstrations are all still real.'
       : offline
       ? 'No signal reaches Mars — nothing answered out there. My phrasebook it is, '
-        + 'then; the demonstrations are all still real. (The Gemini inside Chrome '
+        + 'then; the demonstrations are all still real. (' + BUILTIN.Inside + ' '
         + 'needs no network at all, if you would rather not depend on one.)'
       : 'I could not reach the mothership — ' + e.message + '. Check the key in my panel?');
     martyToldOffline = true;
@@ -28222,15 +28310,15 @@ martyUI.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-
   + '<div id="martyMode" style="margin-top:6px;color:#cdd8e8"></div>'
   + '<div style="margin-top:6px">Without a brain his replies are <b>canned lines from a '
   + 'phrasebook</b> \u2014 he can pick the right demonstration, but he is not really answering. For real conversation, '
-  + 'choose one. <b>Gemini Nano</b> is built into desktop Chrome and wants <b>no key, no account and no network</b> '
-  + '\u2014 Chrome downloads it once, nothing you type leaves this machine, and being small he is given only the '
+  + 'choose one. <b>' + BUILTIN.model + '</b> is built into desktop ' + BUILTIN.browser + BUILTIN.where + ' and wants <b>no key, no account and no network</b> '
+  + '\u2014 ' + BUILTIN.browser + ' downloads it once, nothing you type leaves this machine, and being small he is given only the '
   + 'part of the manual your question is about. The rest want an API key, kept only in this browser, and a '
   + 'network to reach their company over. His demonstrations are the real workshop whichever he has.</div>'
   // one control to a line: side by side, the longest provider name squeezed
   // the model box down to a few letters
   + '<select id="martyProv" autocomplete="off" style="width:100%;margin-top:6px;background:#0e1218;border:1px solid #3a4356;border-radius:8px;color:#e6ecf7;padding:6px 6px;font:inherit;box-sizing:border-box">'
   + '<option value="here">Claude \u2014 no key, in a Claude artifact</option>'
-  + '<option value="nano">Gemini Nano \u2014 no key, in Chrome</option>'
+  + '<option value="nano">' + BUILTIN.model + ' \u2014 no key, in ' + BUILTIN.browser + '</option>'
   + '<option value="local">A model in this browser \u2014 experimental, a big download</option>'
   + '<option value="claude">Claude \u2014 with an API key</option>'
   + '<option value="openai">ChatGPT (OpenAI)</option>'
@@ -28547,7 +28635,8 @@ async function martyLocalRow() {
     try {
       const w = await localLibrary();
       if (localEngine && localLoaded === sel.value) { try { await localEngine.unload(); } catch (e) {} localEngine = null; localLoaded = ''; }
-      await w.deleteModelAllInfoInCache(sel.value, localAppConfig(w));
+      if (isLitert(sel.value)) await caches.delete(GEMMA_FILE.cache);
+      else await w.deleteModelAllInfoInCache(sel.value, localAppConfig(w));
       localNote = 'Deleted from this browser.';
     } catch (e) { localNote = 'Could not delete it: ' + (e?.message || e); }
     martyModeLine();
@@ -28555,6 +28644,9 @@ async function martyLocalRow() {
   // WHAT WAS MEASURED (26 Sep, the hand scorecard, sections A-F and H): Qwen
   // 3.5 4B got 23 of 38 right at about 5 s a sentence, 9B 21 of 38 at about
   // 7 s; a cloud model gets nearly all. Say so before anyone downloads gigabytes.
+  // 6 Dec, the same scorecard on the build of that day: Gemma 4 E2B (LiteRT-LM,
+  // greedy, no JSON schema) 20 of 38 at a median 1.7 s a sentence; Qwen 3.5 4B
+  // rescored 22 of 38 at 4.9 s. Gemma loads in about 45 s from its cache.
   const warn = document.createElement('div');
   warn.style.cssText = 'font-size:11px;color:#e8c98a;margin-bottom:4px';
   warn.textContent = 'Experimental. Tried on the hand\u2019s test sentences, these got about 6 in 10 right — a cloud brain gets nearly all of them.';
@@ -29037,7 +29129,7 @@ document.getElementById('nextBtn').onclick = () => { if (!busy) goToNextWorld();
   const nanoOpt = provEl.querySelector('option[value="nano"]');
   if (nanoOpt && !nanoAPI()) {
     nanoOpt.disabled = true;
-    nanoOpt.textContent = 'Gemini Nano \u2014 not in this browser';
+    nanoOpt.textContent = BUILTIN.model + ' \u2014 not in this browser';
   }
   // Outside an artifact the keyless Claude is not a choice at all -- there is
   // nothing to carry the call -- so it leaves the list rather than sitting in

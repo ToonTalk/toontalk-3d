@@ -9353,9 +9353,20 @@ Claude-with-no-key, the browser's built-in model and WebLLM leave the list there
 with gemini-2.5-flash-image, no key. Links to the manual, gallery and Infinity go to the
 site. Checked on localhost: the workshop loads from the inner pack, the list and the mode
 line are right, and a question outside Canvas is refused (403) and answered from the
-phrasebook with a sentence saying why. Not yet run inside a real Canvas.
+phrasebook with a sentence saying why.
 
-The next build was not touched: another session has uncommitted Gemma 4 work in it, so it
-still has "Gemini Nano" everywhere and the old manual, and `build_chat_artifact.py --next`
-will now say its manual differs from the released pack until the two are brought together.
+In a real Canvas (Ken's Gemini, Chrome, signed in): Marty answered a question, Draw painted
+"a red house" onto a pad, and the hand put a 3-hole box on the table from typed words, all
+with no key. The hand-by-words switch and "Marty comments on runs" had counted only keyed
+brains, so the welcome card said the hand needed a key; the canvas build now counts its
+keyless brain as one.
+
+GEMMA 4 (Ken: "it has a way to add Gemma 4 as an option. do that as well"). Another
+session had put Gemma 4 E2B into the next build, uncommitted, the Harness Kit way: Google's
+LiteRT-LM from jsDelivr (@litert-lm/core 0.20.1) running the 2.3 GB
+gemma-4-E2B-it-gpu.litertlm from Hugging Face on WebGPU, kept in Cache storage
+'tt3d-gemma', as one more model on the "in this browser" (WebLLM) brain. That work is now in
+the release too, and next is the release again (release + Edge + Gemma). Scored on 6
+December: 20/38, median 1.7 s a sentence. The Canvas copy leaves the in-browser brains out,
+Gemma with them.
 

@@ -149,6 +149,17 @@ rep("""    const url = 'https://generativelanguage.googleapis.com/v1beta/models/
     """    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key='
       + (prov === 'canvas' ? '' : encodeURIComponent(key));""")
 
+# the keyless brain counts as a brain: the hand-by-words switch and run comments
+rep("""  if (p === 'nano') return !!nanoAPI();
+  if (p === 'local') return !!navigator.gpu;""",
+    """  if (p === 'canvas') return true;
+  if (p === 'nano') return !!nanoAPI();
+  if (p === 'local') return !!navigator.gpu;""")
+rep("""  return p2 === 'nano' || p2 === 'here' || (p2 === 'local'""",
+    """  return p2 === 'canvas' || p2 === 'nano' || p2 === 'here' || (p2 === 'local'""")
+rep("""    note.textContent = 'Moving your hand by words needs a brain: give one a key under “How Marty thinks” on Marty’s card, and a switch appears here.';""",
+    """    note.textContent = 'Moving your hand by words needs a brain: pick one under “How Marty thinks” on Marty’s card, and a switch appears here.';""")
+
 # the companion pages are on the site
 rep("""        || /claudeusercontent\\.com$/.test(location.hostname))""",
     """        || /claudeusercontent\\.com$|usercontent\\.goog$/.test(location.hostname))""")
