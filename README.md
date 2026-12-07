@@ -280,6 +280,12 @@ To use it unmodified, no setup needed:
 <https://toontalk.github.io/toontalk-3d/gallery.html>. (`toontalk-3d-v1.html`
 is the snapshot of 24 August, kept as history.)
 
+**A Gemini Canvas copy, and Edge's own model (7 December).** `python build_canvas.py`
+writes `toontalk-3d.canvas.html` (not committed): the release with its pack inside, to paste
+into a Gemini Canvas, where Marty thinks -- and Draw paints -- on Gemini with no key, for
+anyone signed in to Google in Chrome. In Edge, the brain built into the browser is named for
+what it is: Microsoft's Aion Instruct, not Gemini Nano.
+
 **Error reports (7 November).** When the workshop runs into an error, a small
 notice asks whether to send Ken a report (Sentry); nothing is sent unless the
 visitor presses Send, and the report never carries their work, name, keys or

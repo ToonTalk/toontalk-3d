@@ -9329,3 +9329,33 @@ offered, Don't ask again kept and quiet after.
 On 8 November Ken made the toontalk-3d project in Sentry (org ken-kahn,
 the same as Ani's) and the DSN went in, read from the loader script he pasted.
 errorReportsCheck still passes: still off on localhost.
+
+## A Gemini Canvas copy, and Edge's own model (7 December)
+
+Ken asked for a Gemini Canvas version where Marty uses Gemini with no key, and for the
+Gemini Nano choice to name Microsoft's model when the workshop runs in Edge.
+
+EDGE: the LanguageModel API is the same in both browsers, with Gemini Nano behind it in
+Chrome and Microsoft's Aion Instruct in Edge; it does not say which, so `BUILTIN` goes by the
+browser's brand (Ant Colony Lab's test). Every line that named "the Gemini inside Chrome" now
+names whichever it is, and in Edge the model is told what it is, since the manual's "Gemini
+Nano" would otherwise have it answer under that name. The manual has a paragraph on it.
+Measured in headless Edge: the panel reads "Aion Instruct" (there "not in this browser",
+headless Edge having no model).
+
+CANVAS: `build_canvas.py` (the release, untouched) makes `toontalk-3d.canvas.html`, 1.26 MB:
+three.js from jsDelivr and the module minified as in the chat build, and the pack (models,
+manual, puzzles) gzipped inside the page, unpacked before the module starts. Marty gets a
+brain `canvas` -- Gemini, empty key, no abort signal, trying gemini-3-flash-preview,
+gemini-2.5-flash-preview-09-2025 and gemini-2.5-flash and keeping the first that answers
+(the names that answered keylessly in Harness Kit's Canvas on 6 December). It is the default;
+Claude-with-no-key, the browser's built-in model and WebLLM leave the list there. Draw paints
+with gemini-2.5-flash-image, no key. Links to the manual, gallery and Infinity go to the
+site. Checked on localhost: the workshop loads from the inner pack, the list and the mode
+line are right, and a question outside Canvas is refused (403) and answered from the
+phrasebook with a sentence saying why. Not yet run inside a real Canvas.
+
+The next build was not touched: another session has uncommitted Gemma 4 work in it, so it
+still has "Gemini Nano" everywhere and the old manual, and `build_chat_artifact.py --next`
+will now say its manual differs from the released pack until the two are brought together.
+

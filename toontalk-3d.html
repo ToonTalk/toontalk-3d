@@ -1723,6 +1723,11 @@ have without handing out a key. Being small, it cannot hold the whole manual at
 once, so he is handed the sections your question is about rather than all of
 them — he is likelier to say he is unsure than the larger brains are.
 
+In Edge the same choice is Microsofts Aion Instruct,
+the small model built into desktop Edge where its Prompt API is turned on. It
+works the same way — no key, nothing leaves the machine — and the
+panel names whichever model your browser has.
+
 A model in this browser is the experimental choice: an open model
 (Qwen, Llama or Phi) runs on your computers own graphics card, so again
 there is no key and nothing leaves the machine. It needs a browser with WebGPU
@@ -25700,6 +25705,21 @@ async function martyManualText() {
 // is given has to be chosen rather than piled on. See manualFor below.
 const nanoAPI = () => (typeof LanguageModel !== 'undefined' ? LanguageModel
   : window.ai?.languageModel ?? null);
+// WHOSE MODEL IT IS (Ken, 7 Dec 2026). The same browser API, LanguageModel,
+// has a different model behind it in each browser: Chrome's is Gemini Nano,
+// Edge's is Microsoft's Aion Instruct. The API does not say which, so the page
+// goes by the browser's name -- and tells the model, since the manual's
+// "Gemini Nano" would otherwise have Aion Instruct answering under that name
+// (as it did in Ant Colony Lab). Anywhere else Chrome is the one to point at.
+const BUILTIN = (() => {
+  const brands = (navigator.userAgentData?.brands || []).map(b => b.brand).join(' ');
+  if (/Microsoft Edge/.test(brands) || /\bEdg\//.test(navigator.userAgent)) {
+    return { model: 'Aion Instruct', browser: 'Edge', inside: 'Microsoft\u2019s Aion Instruct inside Edge',
+      Inside: 'Microsoft\u2019s Aion Instruct inside Edge', where: ' (where its Prompt API is turned on)',
+      note: 'Your brain right now is Aion Instruct, Microsoft\u2019s small model built into Edge. Where the manual says Gemini Nano, that is the model built into Chrome; if asked what you are, say Aion Instruct, in Edge.' };
+  }
+  return { model: 'Gemini Nano', browser: 'Chrome', inside: 'the Gemini inside Chrome', Inside: 'The Gemini inside Chrome', where: '', note: '' };
+})();
 async function nanoState() {
   const api = nanoAPI();
   if (!api) return 'none';
@@ -25861,10 +25881,11 @@ async function nanoThink(sys, q, history = martyHistory, schema = null) {
     // Chrome starts the download only on a real click, and it is a big one --
     // so it is asked for plainly in the panel, never set off by a question.
     martySay(state === 'downloadable' || state === 'downloading'
-      ? 'Chrome has not fetched my brain yet — there is a button for it under “How Marty thinks”.'
-      : 'This machine cannot run the brain built into Chrome. Give me a key, or pick another brain.');
+      ? BUILTIN.browser + ' has not fetched my brain yet — there is a button for it under “How Marty thinks”.'
+      : 'This machine cannot run the brain built into ' + BUILTIN.browser + '. Give me a key, or pick another brain.');
     return null;
   }
+  if (BUILTIN.note) sys = sys + '\n' + BUILTIN.note;
   const session = await api.create({
     initialPrompts: [{ role: 'system', content: sys },
       ...history.slice(-2).map(m => ({ role: m.role, content: m.content }))],
@@ -25993,7 +26014,7 @@ const MARTY_PROVIDERS = {
   claude: { label: 'Claude', say: 'Claude', model: 'claude-sonnet-5' },
   openai: { label: 'ChatGPT (OpenAI)', say: 'ChatGPT', model: 'gpt-5.6-luna' },
   gemini: { label: 'Gemini', say: 'Gemini', model: 'gemini-3.8-flash' },
-  nano: { label: 'Gemini Nano (in Chrome, no key)', say: 'the Gemini inside Chrome',
+  nano: { label: BUILTIN.model + ' (in ' + BUILTIN.browser + ', no key)', say: BUILTIN.inside,
           model: '', keyless: true },
   local: { label: 'A model in this browser (WebLLM)', say: 'the model running in this browser',
            model: '', keyless: true },
@@ -26071,7 +26092,7 @@ function martyBrainText() {
   }
   if (p === 'nano') {
     return nanoAPI()
-      ? 'the Gemini built into Chrome — no key, and nothing you type leaves this machine'
+      ? BUILTIN.inside + ' — no key, and nothing you type leaves this machine'
       : 'his phrasebook — this browser has no built-in model. Desktop Chrome has one; '
         + 'elsewhere he needs a key, or pick another brain below';
   }
@@ -26267,7 +26288,7 @@ function martyOffline(q) {
   for (const [re, demo, line] of table) if (re.test(t)) return { say: line, demo };
   return { say: 'Without a brain I only know my demonstrations — ask me about: ' +
     Object.keys(MARTY_DEMOS).join(', ')
-    + '. Give me one in my panel — the Gemini inside Chrome needs no key — and I can really talk.', demo: null };
+    + '. Give me one in my panel — ' + BUILTIN.inside + ' needs no key — and I can really talk.', demo: null };
 }
 // While he is away thinking: the dots over his antenna (see advanceMarty), a
 // bubble that keeps its own counsel in the log, and a form that will not take
@@ -26364,18 +26385,18 @@ async function askMarty(q) {
           : e.kind === 'blocked'
           ? 'The keyless route was stopped before it left the page \u2014 this frame\u2019s '
             + 'own rules refuse to call out. Signing in would not help; nothing was '
-            + 'sent. Pick a brain with a key, or the Gemini inside Chrome.'
+            + 'sent. Pick a brain with a key, or ' + BUILTIN.inside + '.'
           : e.kind === 'signedout'
           ? 'The keyless route reached Claude and was turned away \u2014 ' + e.message + '. '
             + 'It borrows the claude.ai session of whoever is reading this, so it '
             + 'needs you signed in there.'
           : 'Claude answered, but not with an answer \u2014 ' + e.message + '.')
       : martyProv() === 'nano'
-      ? 'The little brain inside Chrome would not answer — ' + (e.message || e.name)
+      ? 'The little brain inside ' + BUILTIN.browser + ' would not answer — ' + (e.message || e.name)
         + '. My phrasebook it is; the demonstrations are all still real.'
       : offline
       ? 'No signal reaches Mars — nothing answered out there. My phrasebook it is, '
-        + 'then; the demonstrations are all still real. (The Gemini inside Chrome '
+        + 'then; the demonstrations are all still real. (' + BUILTIN.Inside + ' '
         + 'needs no network at all, if you would rather not depend on one.)'
       : 'I could not reach the mothership — ' + e.message + '. Check the key in my panel?');
     martyToldOffline = true;
@@ -28222,15 +28243,15 @@ martyUI.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-
   + '<div id="martyMode" style="margin-top:6px;color:#cdd8e8"></div>'
   + '<div style="margin-top:6px">Without a brain his replies are <b>canned lines from a '
   + 'phrasebook</b> \u2014 he can pick the right demonstration, but he is not really answering. For real conversation, '
-  + 'choose one. <b>Gemini Nano</b> is built into desktop Chrome and wants <b>no key, no account and no network</b> '
-  + '\u2014 Chrome downloads it once, nothing you type leaves this machine, and being small he is given only the '
+  + 'choose one. <b>' + BUILTIN.model + '</b> is built into desktop ' + BUILTIN.browser + BUILTIN.where + ' and wants <b>no key, no account and no network</b> '
+  + '\u2014 ' + BUILTIN.browser + ' downloads it once, nothing you type leaves this machine, and being small he is given only the '
   + 'part of the manual your question is about. The rest want an API key, kept only in this browser, and a '
   + 'network to reach their company over. His demonstrations are the real workshop whichever he has.</div>'
   // one control to a line: side by side, the longest provider name squeezed
   // the model box down to a few letters
   + '<select id="martyProv" autocomplete="off" style="width:100%;margin-top:6px;background:#0e1218;border:1px solid #3a4356;border-radius:8px;color:#e6ecf7;padding:6px 6px;font:inherit;box-sizing:border-box">'
   + '<option value="here">Claude \u2014 no key, in a Claude artifact</option>'
-  + '<option value="nano">Gemini Nano \u2014 no key, in Chrome</option>'
+  + '<option value="nano">' + BUILTIN.model + ' \u2014 no key, in ' + BUILTIN.browser + '</option>'
   + '<option value="local">A model in this browser \u2014 experimental, a big download</option>'
   + '<option value="claude">Claude \u2014 with an API key</option>'
   + '<option value="openai">ChatGPT (OpenAI)</option>'
@@ -29037,7 +29058,7 @@ document.getElementById('nextBtn').onclick = () => { if (!busy) goToNextWorld();
   const nanoOpt = provEl.querySelector('option[value="nano"]');
   if (nanoOpt && !nanoAPI()) {
     nanoOpt.disabled = true;
-    nanoOpt.textContent = 'Gemini Nano \u2014 not in this browser';
+    nanoOpt.textContent = BUILTIN.model + ' \u2014 not in this browser';
   }
   // Outside an artifact the keyless Claude is not a choice at all -- there is
   // nothing to carry the call -- so it leaves the list rather than sitting in

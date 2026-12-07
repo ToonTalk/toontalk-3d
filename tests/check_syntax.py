@@ -31,7 +31,7 @@ for path in targets:
     name = os.path.basename(path)
     src = io.open(path, encoding='utf-8').read()
     blocks = re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', src, re.S)
-    want = SUITE_MARKERS if name == 'regress.html' else CHAT_MARKERS if name.endswith('.chat.html') else MARKERS
+    want = SUITE_MARKERS if name == 'regress.html' else CHAT_MARKERS if name.endswith(('.chat.html', '.canvas.html')) else MARKERS
     main = next((b for b in blocks if all(m in b for m in want)), None)
     if main is None:
         print('FAIL %s: no script block holds %s' % (name, want))
