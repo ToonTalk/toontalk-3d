@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToonTalk 3D versions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8241a'/%3E%3Crect x='5' y='11' width='22' height='9' rx='3' fill='%23141821'/%3E%3Ccircle cx='11.5' cy='15.5' r='3' fill='%237fe9ff'/%3E%3Ccircle cx='20.5' cy='15.5' r='3' fill='%237fe9ff'/%3E%3Crect x='14.6' y='2' width='2.8' height='6' rx='1.4' fill='%23efe2c6'/%3E%3Ccircle cx='16' cy='3' r='3' fill='%23ffb01f'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #f6f2e8; --ink: #1f1a14; --dim: #6b6152; --card: #fffdf8; --line: #e3dccb; --accent: #2f6d3a; --key: #8a5a12; --nokey: #2f6d3a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16171b; --ink: #ece7dc; --dim: #a39b8b; --card: #1f2126; --line: #33363d; --accent: #8fd19a; --key: #e0b25c; --nokey: #8fd19a; } }
+  :root[data-theme="dark"] { --bg: #16171b; --ink: #ece7dc; --dim: #a39b8b; --card: #1f2126; --line: #33363d; --accent: #8fd19a; --key: #e0b25c; --nokey: #8fd19a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, "Times New Roman", serif; }
+  header, main, footer { max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  header { padding-top: 28px; }
+  h1 { font-size: 30px; margin: 0 0 6px; text-wrap: balance; }
+  header p { margin: 6px 0; max-width: 70ch; }
+  a { color: var(--accent); }
+  .table-wrap { overflow-x: auto; margin: 20px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font: 14px/1.45 system-ui, sans-serif; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 10px; font: 600 12px/20px system-ui, sans-serif; border: 1px solid currentColor; white-space: nowrap; }
+  .pill.nokey { color: var(--nokey); }
+  .pill.key { color: var(--key); }
+  main { padding-bottom: 40px; }
+  section.v { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 18px 0; }
+  section.v h2 { margin: 0 0 2px; font-size: 22px; text-wrap: balance; }
+  .where { font: 14px system-ui, sans-serif; margin: 0 0 10px; overflow-wrap: anywhere; }
+  section.v p { margin: 8px 0; max-width: 72ch; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0 0; }
+  dt { font: 600 13px/1.6 system-ui, sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+  dd { margin: 0; max-width: 68ch; }
+  dd ul { margin: 0; padding-left: 18px; }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; } dt { margin-top: 6px; } }
+  h2.sub { font-size: 20px; margin: 34px 0 4px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  footer { color: var(--dim); font: 13px/1.5 system-ui, sans-serif; padding-bottom: 40px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ToonTalk 3D versions</h1>
+  <p>One workshop, several places to run it. They are the same program: the same robots, boxes, birds, puzzles and examples. What differs is what Marty the Martian thinks with, what you need before he can really answer, and a few things a host does not allow.</p>
+  <p>Without a brain, Marty answers from a phrasebook of set replies. He can still pick the right demonstration, but he is not really answering. Every version below has a way to give him a real one.</p>
+</header>
+<main>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Version</th><th>Marty with no key</th><th>What you need</th></tr></thead>
+  <tbody>
+    <tr><td><a href="#web">On the web</a></td><td><span class="pill nokey">Gemini Nano in Chrome</span> <span class="pill nokey">Aion Instruct in Edge</span> <span class="pill nokey">Gemma 4 and others, in the browser</span></td><td>A modern browser. A key for Claude, ChatGPT or Gemini, if you want one of those.</td></tr>
+    <tr><td><a href="#claude">Claude artifact</a></td><td><span class="pill nokey">Claude</span></td><td>A claude.ai account, signed in.</td></tr>
+    <tr><td><a href="#canvas">Gemini Canvas</a></td><td><span class="pill nokey">Gemini</span></td><td>A Google account, signed in, in Chrome.</td></tr>
+    <tr><td><a href="#onefile">One file</a></td><td><span class="pill nokey">as on the web</span></td><td>Nothing but the file and a browser.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<section class="v" id="web">
+  <h2>On the web</h2>
+  <p class="where"><a href="toontalk-3d.html">toontalk.github.io/toontalk-3d</a></p>
+  <p>The main version, and the one that changes first. Everything is here: the <a href="gallery.html">examples gallery</a> opens each world straight into the workshop, the <a href="manual.html">manual</a> is beside it, and the microphone works.</p>
+  <dl>
+    <dt>Marty</dt>
+    <dd>Open <em>How Marty thinks</em> on his card and pick a brain:
+      <ul>
+        <li><b>Claude, ChatGPT or Gemini</b>, with a key of your own. The key stays in your browser and goes only to the company it belongs to.</li>
+        <li><b>The model built into the browser</b>, with no key and no account, and nothing you type leaves the machine. In desktop Chrome it is Gemini Nano; in Edge, where its Prompt API is turned on, it is Microsoft&rsquo;s Aion Instruct. The browser downloads it once.</li>
+        <li><b>A model in this browser</b> (experimental): an open model such as Qwen, Llama, Phi or Google&rsquo;s Gemma 4 E2B, downloaded once (a few gigabytes) and run on your computer&rsquo;s graphics card. It needs a browser with WebGPU.</li>
+      </ul></dd>
+    <dt>Best for</dt>
+    <dd>Everything, and classrooms with desktop Chrome, where the built-in model gives every pupil a Marty with no key.</dd>
+  </dl>
+</section>
+
+<section class="v" id="claude">
+  <h2>As a Claude artifact</h2>
+  <p class="where"><a href="https://claude.ai/artifact/HUhRqwEMnx3YoAf9eqesYa" target="_blank" rel="noopener">claude.ai/artifact/HUhRqwEMnx3YoAf9eqesYa</a></p>
+  <p>The workshop published on claude.ai. Marty thinks with Claude and needs no key: he uses the claude.ai account of whoever is reading, and asks their permission the first time.</p>
+  <dl>
+    <dt>You need</dt>
+    <dd>A claude.ai account, signed in. The first time, the page asks for its pack of models, manual and puzzles: save <a href="toontalk-3d-pack.json.gz">toontalk-3d-pack.json.gz</a> and drop it on the page. The browser keeps it after that.</dd>
+    <dt>Not here</dt>
+    <dd>The page is not given the microphone, so it shows you how to start your computer&rsquo;s own dictation instead. A model in this browser is not offered. This copy is updated less often than the one on the web.</dd>
+  </dl>
+</section>
+
+<section class="v" id="canvas">
+  <h2>In Gemini Canvas</h2>
+  <p class="where"><a href="https://share.gemini.google/lT3rs55mPCoa" target="_blank" rel="noopener">share.gemini.google/lT3rs55mPCoa</a></p>
+  <p>The workshop pasted into a Gemini Canvas. Marty thinks with Gemini and needs no key, and so do <em>Draw</em>, which paints a picture onto a pad, and moving your hand by words.</p>
+  <dl>
+    <dt>You need</dt>
+    <dd>A Google account, signed in, in Chrome. Gemini first warns that the app was made by another person; press <em>Continue</em>. The models, manual and puzzles are inside the page, so there is nothing to drop on it.</dd>
+    <dt>Not here</dt>
+    <dd>The model built into the browser and a model in this browser are not offered. The gallery&rsquo;s examples open in the web version; to bring a world into the Canvas, save it there and open it with <em>Import file</em>.</dd>
+  </dl>
+</section>
+
+<section class="v" id="onefile">
+  <h2>As one file</h2>
+  <p class="where"><a href="toontalk-3d.artifact.html">toontalk-3d.artifact.html</a> (3.9 MB)</p>
+  <p>The whole workshop in a single page, with the 3D library and the models packed inside it. Save it and open it from your own disk, or put it on any web host. The workshop itself needs no network.</p>
+  <dl>
+    <dt>Marty</dt>
+    <dd>The same choices as on the web. A brain over the network still needs the network.</dd>
+    <dt>Best for</dt>
+    <dd>Keeping a copy, a school network that blocks sites, or hosting it yourself.</dd>
+  </dl>
+</section>
+
+<h2 class="sub">History</h2>
+<p><a href="toontalk-3d-v1.html">The first version</a> is a snapshot of the workshop as it was on 24 August 2026, kept as it was. The <a href="making-of.html">making-of</a> tells how the workshop got from there to here.</p>
+</main>
+<footer>The source is on <a href="https://github.com/ToonTalk/toontalk-3d">GitHub</a>. The original ToonTalk also runs in a browser, at <a href="https://toontalk.github.io/tt-wasm/">toontalk.github.io/tt-wasm</a>.</footer>
+</body>
+</html>
