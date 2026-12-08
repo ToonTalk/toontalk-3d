@@ -25750,8 +25750,19 @@ const NANO_MANUAL_BUDGET = 7000;
 // default | complex; it rejects with { code } -- prompt_too_large,
 // not_granted, sampling_disabled, rate_limited, session_expired,
 // not_declared, capability_disabled.
-let sampleFn = null;
-(async () => { try { sampleFn = (await window.claude?.use?.('sample')) ?? null; } catch { sampleFn = null; } })();
+let sampleFn = null, sampleProbed = false;
+(async () => {
+  try { sampleFn = (await window.claude?.use?.('sample')) ?? null; } catch { sampleFn = null; }
+  sampleProbed = true;
+  try { if (typeof martyModeLine === 'function') martyModeLine(); } catch {}
+})();
+// A claude.ai artifact that will NOT lend Claude to this reader. claude.ai
+// serves the sample capability only to people the artifact is shared with by
+// name; someone who opened it from the public link gets null (Ken measured
+// it, 8 Dec 2026, and the Share panel says so). Nothing else can reach a
+// model from inside the artifact, so the panel says why and where to go.
+const sampleWithheld = () => sampleProbed && !sampleFn && typeof window.claude?.use === 'function';
+const KEN_EMAIL = 'toontalk@gmail.com';
 // the size complaint of any brain, told apart from the rest: the built-in
 // model's quota, the sample route's 64 KiB
 const tooMuchFor = (e) => nanoTooMuch(e) || e?.code === 'prompt_too_large' || /exceed|64 KiB|context ?window/i.test(e?.message || '');
@@ -26153,6 +26164,10 @@ const martyModelOf = (p) => (localStorage.getItem('tt3d.marty-model.' + p)
 // What is behind Marty's eyes right now, in words the panel can show.
 function martyBrainText() {
   const p = martyProv();
+  if (sampleWithheld() && p !== 'nano' && p !== 'local') {
+    return 'his phrasebook \u2014 on claude.ai, Claude answers for Marty with no key '
+      + 'only for people this page is shared with by name (how to get that, below)';
+  }
   if (p === 'here') {
     return sampleFn
       ? 'Claude with no key at all \u2014 on the claude.ai account of whoever is '
@@ -28498,6 +28513,32 @@ function martyHereRow() {
   if (!el) return;
   el.textContent = '';
   el.style.display = 'none';
+  if (sampleWithheld() && martyProv() !== 'nano' && martyProv() !== 'local') {
+    el.style.display = '';
+    const link = (href, text) => {
+      const a = document.createElement('a');
+      a.href = href; a.textContent = text; a.target = '_blank'; a.rel = 'noopener';
+      a.style.color = '#8cc4ff';
+      return a;
+    };
+    const p1 = document.createElement('div');
+    p1.style.cssText = 'color:#f0b429;margin-bottom:6px';
+    p1.append('You opened this from its public link. claude.ai lets Claude think for '
+      + 'Marty with no key only for people the page is shared with by name. Ken Kahn '
+      + 'will share it with you: email him at ',
+      link('mailto:' + KEN_EMAIL, KEN_EMAIL), '.');
+    const p2 = document.createElement('div');
+    p2.style.cssText = 'color:#cdd8e8';
+    p2.append('For a Marty who thinks right now, use ',
+      link('https://toontalk.github.io/toontalk-3d/', 'the web version'),
+      ' (with a key, or the model built into Chrome or Edge) or ',
+      link('https://share.gemini.google/lT3rs55mPCoa', 'the Gemini Canvas version'),
+      ' (no key, for anyone signed in to Google in Chrome). ',
+      link('https://toontalk.github.io/toontalk-3d/versions.html', 'All the versions'),
+      ' are described side by side.');
+    el.append(p1, p2);
+    return;
+  }
   if (martyProv() !== 'here' || !martyHereTrouble) return;
   el.style.display = '';
 
