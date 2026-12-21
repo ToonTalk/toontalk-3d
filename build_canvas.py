@@ -34,6 +34,9 @@
 #                names the versions page (a copy cannot know its own link).
 #   the console  logs errors as warnings: Gemini shows a red "Couldn't run
 #                your code" box for every console.error, handled or not.
+#   its own code is what the page offers when Gemini will not answer: a
+#                "Copy the workshop's code" button and four steps to a Canvas
+#                of the reader's own (Ken, 21 December 2026). See the end.
 #
 # The output is not committed (.gitignore): paste it into a Canvas's Code view.
 import io, os, re, json, base64, gzip, subprocess, sys, shutil, tempfile
@@ -125,10 +128,14 @@ async function canvasThink(sys, q, history = martyHistory) {
     if (canvasGood !== name) { canvasGood = name; if (typeof martyModeLine === 'function') martyModeLine(); }
     return text;
   }
+  // REFUSED IN A CANVAS: the way out is a Canvas the reader makes, so the page
+  // offers its own code and the steps (ttCanvasCopyOffer, in the last script).
+  if (inCanvas() && !canvasOffered && window.ttCanvasCopyOffer) { canvasOffered = true; window.ttCanvasCopyOffer(); }
   throw new Error(last.replace(/[.\\s]+$/, '') + (inCanvas()
-    ? '. Gemini with no key answers only someone signed in to Google, using Chrome. If that is you, Gemini is refusing this shared link for your account: press Copy Canvas at the bottom of the Gemini page for a copy of your own, where it answers (on a link you made yourself, open the Canvas from your own chat)'
+    ? '. Gemini with no key answers only someone signed in to Google, using Chrome. If that is you, Gemini is refusing this shared link for your account: press \\u201cCopy the workshop\\u2019s code\\u201d at the top of this page and follow the steps beside it for a Canvas of your own, where it answers'
     : '. Gemini with no key works only inside Gemini Canvas'));
-}""")
+}
+let canvasOffered = false;""")
 
 rep("""  const prov = martyProv();
   if (prov === 'here') return await hereThink(sys, q, history, cap);""",
@@ -158,7 +165,9 @@ rep("""  const showProv = () => {
     provEl.value = martyProv();""")
 rep("""  + 'choose one. <b>' + BUILTIN.model + '</b>""",
     """  + 'choose one. Here in Gemini Canvas, <b>Gemini needs no key</b> for anyone signed in to Google (in Chrome): '
-  + 'it is the first choice below, and Draw paints with it too. Elsewhere, <b>' + BUILTIN.model + '</b>""")
+  + 'it is the first choice below, and Draw paints with it too. If it will not answer you here, '
+  + '<a href="#" id="canvasCopyLink" onclick="ttCanvasCopyOffer();return false" style="color:#7fd4ff">make a Canvas of your own</a>, '
+  + 'where it does. Elsewhere, <b>' + BUILTIN.model + '</b>""")
 
 # Draw paints with the Canvas brain too
 rep("""const canPaint = () => { const p2 = martyProv(); return (p2 === 'openai' || p2 === 'gemini') && !!martyKeyOf(p2); };""",
@@ -280,6 +289,104 @@ console.error = console.warn.bind(console);
 anchor = '<script type="importmap">'
 assert s.count(anchor) == 1
 s = s.replace(anchor, LOADER + anchor)
+
+# ---------------------------------------------------------------- the page hands over its own code
+# Gemini refuses the no-key call on a shared link for some Google accounts
+# (Ken's own, 20-21 December 2026: the same account is answered in a Canvas it
+# made itself, and his second account is answered on the link). Google's help
+# speaks of a Copy Canvas button on a shared page; neither account saw one. So
+# the way out is the reader's own Canvas, and the page gives them what to put
+# in it: its code, on the clipboard, with the steps beside the button.
+#   The code is far too long for Gemini to write out again from a message
+#   (Nib's 134 KB took it two and a half minutes), so the steps go by the
+#   Canvas's Code view, which takes a paste of any size.
+#   A Canvas page cannot fetch itself (a blob: page: "Failed to fetch"), so
+#   the last script reads the page back from the DOM while it is still as the
+#   file wrote it, from between marks (Gemini adds parts of its own outside
+#   them). navigator.clipboard is closed to the frame by permissions policy;
+#   document.execCommand('copy') inside the press put 1.4 MB on the clipboard
+#   exactly (all three tried in a Canvas, 21 December 2026).
+NOTE = ('<!-- ToonTalk 3D, the copy for Gemini Canvas (https://toontalk.github.io/toontalk-3d/versions.html#canvas). '
+        'To run it: in a Gemini chat choose Canvas and ask for a hello page; in that Canvas press Code, '
+        'select all, paste this whole file, and press Preview. -->\n')
+# Read back from the DOM, the page's markup comes out the way a browser writes
+# it: each tag on one line, characters rather than numbered references. So the
+# file writes it that way to begin with, and the code the button copies is
+# this file, character for character (tests/canvas_copy_check.mjs, in a pretend Canvas,
+# says where they differ if a change to the release's markup breaks that; the
+# copy still works then, it only stops matching the file).
+m0 = s.index('<body>\n')
+m1 = s.index('<script>', m0)
+def as_browser(tag):
+    t = re.sub(r'\s*\n\s*', ' ', tag.group(0))
+    name = re.match(r'<[a-zA-Z][\w-]*', t).group(0)
+    # an attribute with no value (selected, hidden) is written back as selected=""
+    return name + re.sub(r'(\s+)([^\s"\'=<>/]+)(=("[^"]*"|\'[^\']*\'|[^\s>]*))?',
+                         lambda a: a.group(1) + a.group(2) + (a.group(3) or '=""'), t[len(name):])
+
+
+markup = re.sub(r'<[a-zA-Z][^<>]*>', as_browser, s[m0:m1])
+KEEP = {38: '&amp;', 60: '&lt;', 62: '&gt;', 160: '&nbsp;'}
+markup = re.sub(r'&#x([0-9a-fA-F]+);', lambda t: KEEP.get(int(t.group(1), 16), chr(int(t.group(1), 16))), markup)
+markup = re.sub(r'&#([0-9]+);', lambda t: KEEP.get(int(t.group(1)), chr(int(t.group(1)))), markup)
+s = s[:m0] + markup + s[m1:]
+
+rep('<head>\n', '<head>\n<!--tt:code-->\n' + NOTE)
+rep('</head>\n', '<!--/tt:code-->\n</head>\n')
+rep('<body>\n', '<body>\n<!--tt:code-->\n')
+OWN = r'''<script id="ttOwnCode">
+// THE WORKSHOP'S OWN CODE, read back before anything on the page has changed,
+// for "Copy the workshop's code": what a reader pastes into a Canvas of their
+// own when Gemini will not answer them on this one (see build_canvas.py).
+(function () {
+  var A = '<!--' + 'tt:code-->', Z = '<!--/' + 'tt:code-->', END = '<' + '/script>';
+  var h = document.head.innerHTML, b = document.body.innerHTML;
+  var h0 = h.indexOf(A), h1 = h.indexOf(Z), b0 = b.indexOf(A), b1 = b.lastIndexOf(END);
+  var tag = function (t) { return '<' + t + '>'; };   // written apart, so this script holds no tag of the page's frame
+  window.__TT_OWN_CODE = h0 < 0 || h1 < h0 || b0 < 0 || b1 < b0 ? ''
+    : [tag('!doctype html'), tag('html lang="en"'), tag('head'), h.slice(h0, h1 + Z.length), tag('/head'),
+       tag('body'), b.slice(b0, b1 + END.length), tag('/body'), tag('/html'), ''].join('\n');
+  var bar = null;
+  window.ttCanvasCopyOffer = function () {
+    if (!bar) {
+      var btn = 'border:none;border-radius:8px;color:#e6ecf7;padding:6px 10px;cursor:pointer;font:inherit';
+      bar = document.createElement('div');
+      bar.id = 'canvasCopy'; bar.className = 'card';
+      bar.style.cssText = 'top:64px;left:50%;transform:translateX(-50%);z-index:60;width:min(560px,92vw);font-size:13px;line-height:1.45';
+      bar.innerHTML = '<button type="button" id="canvasCopyX" title="Close" style="float:right;background:none;margin:-4px -6px 0 8px;font-size:18px;' + btn + '">\u00d7</button>'
+        + '<b>A Canvas of your own</b>'
+        + '<div style="margin-top:4px">Gemini is not answering on this page. For someone signed in to Google, in Chrome, it answers in a Canvas they made themselves. To make yours:</div>'
+        + '<ol style="margin:8px 0 2px 20px;padding:0">'
+        + '<li><button type="button" id="canvasCopyBtn" style="background:#2f6b4f;' + btn + '">Copy the workshop\u2019s code</button> <span id="canvasCopied" style="color:#97a2b3"></span></li>'
+        + '<li style="margin-top:4px">Start a new Gemini chat, choose <b>Canvas</b>, and ask for \u201ca hello page\u201d.</li>'
+        + '<li>In the Canvas it makes, press <b>Code</b>, select all of it, and paste.</li>'
+        + '<li>Press <b>Preview</b>: the workshop, with Gemini answering.</li></ol>';
+      document.body.appendChild(bar);
+      bar.querySelector('#canvasCopyX').onclick = function () { bar.style.display = 'none'; };
+      bar.querySelector('#canvasCopyBtn').onclick = function () {
+        var code = window.__TT_OWN_CODE, ok = false;
+        if (code) {
+          var ta = document.createElement('textarea');
+          ta.value = code; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          ta.remove();
+        }
+        var said = bar.querySelector('#canvasCopied');
+        said.style.color = ok ? '#6ee7a8' : '#f0a091';
+        said.textContent = ok ? 'Copied: ' + (code.length / 1e6).toFixed(1) + ' MB of code. Now steps 2 to 4.'
+          : 'The copy did not get through here. Try Chrome on a computer.';
+      };
+    }
+    bar.style.display = '';
+  };
+})();
+</script>
+'''
+rep('</body>\n', OWN + '</body>\n')
+for mark, times in (('<!--tt:code-->', 2), ('<!--/tt:code-->', 1), ('<head>', 1), ('</head>', 1), ('<body>', 1), ('</body>', 1), ('</html>', 1)):
+    assert s.count(mark) == times, 'expected %s %d time(s), found %d' % (mark, times, s.count(mark))
 
 io.open(OUT, 'w', encoding='utf-8').write(s)
 print('wrote %s (%.0f KB)' % (os.path.basename(OUT), os.path.getsize(OUT) / 1024))
