@@ -3,7 +3,8 @@
 #
 #   python build_canvas.py        reads toontalk-3d.html (the release)
 #
-# Gemini Canvas runs a pasted page in a frame on <id>.scf.usercontent.goog. A
+# Gemini Canvas runs a pasted page in a frame on <id>.scf.usercontent.goog, as
+# a blob: document (so location.hostname is empty; test location.origin). A
 # call from that frame to generativelanguage.googleapis.com with an EMPTY key
 # is carried on the Google account of whoever is using the Canvas -- signed
 # in, in Chrome (measured in Nano Chat, Harness Kit and Ant Colony Lab,
@@ -28,7 +29,9 @@
 #   Draw         paints with gemini-2.5-flash-image, no key, when the brain is
 #                the Canvas one; the turtle still draws if it will not.
 #   links        to the manual, the gallery and the Infinity activities go to
-#                the site, since the Canvas frame has no files beside it.
+#                the site, since the Canvas frame has no files beside it. And
+#                where the release names the Canvas share link, this copy
+#                names the versions page (a copy cannot know its own link).
 #   the console  logs errors as warnings: Gemini shows a red "Couldn't run
 #                your code" box for every console.error, handled or not.
 #
@@ -49,6 +52,16 @@ def rep(a, b, n=1):
     global s
     assert s.count(a) == n, ('expected %d, found %d: %s' % (n, s.count(a), a[:90]))
     s = s.replace(a, b)
+
+
+# THIS COPY CANNOT NAME ITS OWN LINK. A Canvas share link is a snapshot, made
+# after the paste, and every new share is a new link -- so the link the
+# release names (in the manual Marty reads, and in the note a Claude artifact
+# shows) would always be the one before. Here both point at the versions page,
+# which carries whichever link is current.
+VERSIONS = 'toontalk.github.io/toontalk-3d/versions.html#canvas'
+assert len(re.findall(r'share\.gemini\.google/\w+', s)) == 2, 'expected the Canvas link twice in the release'
+s = re.sub(r'share\.gemini\.google/\w+', VERSIONS, s)
 
 
 def block(id_):
@@ -84,7 +97,11 @@ rep("""let brainStandIn = null;""", """let brainStandIn = null;
 // message to the page around it, and a signal does not survive that.
 const CANVAS_MODELS = ['gemini-3-flash-preview', 'gemini-2.5-flash-preview-09-2025', 'gemini-2.5-flash'];
 let canvasGood = null;
-const inCanvas = () => /usercontent\\.goog$/.test(location.hostname);
+// A Canvas page is a blob: document: its location.hostname is EMPTY, in the
+// chat and on a shared link alike (seen 21 December 2026, when the hostname
+// test here made Marty say he was not in a Canvas). Its origin still names the
+// frame, https://<id>.scf.usercontent.goog.
+const inCanvas = () => /usercontent\\.goog(:\\d+)?$/.test(location.origin);
 async function canvasThink(sys, q, history = martyHistory) {
   const contents = [
     ...history.filter(m => m && m.content).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: String(m.content) }] })),
@@ -164,7 +181,8 @@ rep("""    note.textContent = 'Moving your hand by words needs a brain: give one
 
 # the companion pages are on the site
 rep("""        || /claudeusercontent\\.com$/.test(location.hostname))""",
-    """        || /claudeusercontent\\.com$|usercontent\\.goog$/.test(location.hostname))""")
+    """        || /claudeusercontent\\.com$/.test(location.hostname)
+        || /usercontent\\.goog(:\\d+)?$/.test(location.origin))""")
 
 # ---------------------------------------------------------------- the pack, in the page
 pack = {'format': PACK_FORMAT, 'three': THREE_VERSION, 'models': {}}
