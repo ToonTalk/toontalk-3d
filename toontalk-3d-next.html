@@ -25762,7 +25762,6 @@ let sampleFn = null, sampleProbed = false;
 // it, 8 Dec 2026, and the Share panel says so). Nothing else can reach a
 // model from inside the artifact, so the panel says why and where to go.
 const sampleWithheld = () => sampleProbed && !sampleFn && typeof window.claude?.use === 'function';
-const KEN_EMAIL = 'toontalk@gmail.com';
 // the size complaint of any brain, told apart from the rest: the built-in
 // model's quota, the sample route's 64 KiB
 const tooMuchFor = (e) => nanoTooMuch(e) || e?.code === 'prompt_too_large' || /exceed|64 KiB|context ?window/i.test(e?.message || '');
@@ -26165,8 +26164,8 @@ const martyModelOf = (p) => (localStorage.getItem('tt3d.marty-model.' + p)
 function martyBrainText() {
   const p = martyProv();
   if (sampleWithheld() && p !== 'nano' && p !== 'local') {
-    return 'his phrasebook \u2014 on claude.ai, Claude answers for Marty with no key '
-      + 'only for people this page is shared with by name (how to get that, below)';
+    return 'his phrasebook \u2014 from this public link claude.ai does not let Claude '
+      + 'answer for Marty (how to get a copy of your own where it does, below)';
   }
   if (p === 'here') {
     return sampleFn
@@ -28523,10 +28522,9 @@ function martyHereRow() {
     };
     const p1 = document.createElement('div');
     p1.style.cssText = 'color:#f0b429;margin-bottom:6px';
-    p1.append('You opened this from its public link. claude.ai lets Claude think for '
-      + 'Marty with no key only for people the page is shared with by name. Ken Kahn '
-      + 'will share it with you: email him at ',
-      link('mailto:' + KEN_EMAIL, KEN_EMAIL), '.');
+    p1.append('You opened this from its public link, where claude.ai does not let Claude '
+      + 'think for Marty. If you are signed in to Claude, press Duplicate at the top right: '
+      + 'that makes a copy of your own, where Claude thinks for Marty with no key.');
     const p2 = document.createElement('div');
     p2.style.cssText = 'color:#cdd8e8';
     p2.append('For a Marty who thinks right now, use ',

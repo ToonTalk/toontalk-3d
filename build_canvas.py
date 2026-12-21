@@ -107,7 +107,7 @@ async function canvasThink(sys, q, history = martyHistory) {
     return text;
   }
   throw new Error(last.replace(/[.\\s]+$/, '') + (inCanvas()
-    ? '. Gemini with no key answers only someone signed in to Google, using Chrome'
+    ? '. Gemini with no key answers only someone signed in to Google, using Chrome. If that is you, Gemini is refusing this shared link for your account: press Copy Canvas at the bottom of the Gemini page for a copy of your own, where it answers (on a link you made yourself, open the Canvas from your own chat)'
     : '. Gemini with no key works only inside Gemini Canvas'));
 }""")
 
