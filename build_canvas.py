@@ -29,6 +29,8 @@
 #                the Canvas one; the turtle still draws if it will not.
 #   links        to the manual, the gallery and the Infinity activities go to
 #                the site, since the Canvas frame has no files beside it.
+#   the console  logs errors as warnings: Gemini shows a red "Couldn't run
+#                your code" box for every console.error, handled or not.
 #
 # The output is not committed (.gitignore): paste it into a Canvas's Code view.
 import io, os, re, json, base64, gzip, subprocess, sys, shutil, tempfile
@@ -214,6 +216,16 @@ print('  -> %d KB' % (len(module_min.encode('utf-8')) // 1024))
 s = s[:m.start(1)] + module_min + '\n' + s[m.end(1):]
 
 LOADER = r'''<script>
+// GEMINI CANVAS shows its red "Couldn't run your code" box whenever a page
+// logs with console.error -- even trouble the workshop handles and explains
+// itself, such as a no-key call that Gemini refused (Ken saw the box on the
+// shared link, 21 December 2026). console.warn and console.info raise nothing
+// there (tried in a Canvas the same day), and an error nobody catches still
+// shows the box. So in this copy, what the workshop logs as an error is
+// logged as a warning.
+console.error = console.warn.bind(console);
+</script>
+<script>
 // The pack -- the characters' models, Marty's manual, the puzzle set -- rides
 // in this page, gzipped, and is put where the app looks for it before the
 // module starts (it waits on window.__TT_PACK_READY).
