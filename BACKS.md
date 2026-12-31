@@ -9370,3 +9370,16 @@ the release too, and next is the release again (release + Edge + Gemma). Scored 
 December: 20/38, median 1.7 s a sentence. The Canvas copy leaves the in-browser brains out,
 Gemma with them.
 
+GEMMA 4 E4B, 31 December 2026 (Ken: "Add Gemma 4 E4B to the Agent Kit and the others that
+have E2B now"). The larger size (gemma-4-E4B-it-gpu.litertlm, 3,357,796,980 bytes, about 5 GB
+of graphics memory) is one more model on the "in this browser" brain. Each Gemma in
+LOCAL_MODELS now carries its own `litert: { name, size, url }`; both live in the cache
+'tt3d-gemma' under their own addresses, and "Delete the download" removes only the chosen
+one (it used to drop the whole cache). Scored the same day on the RTX A4000, the hand
+scorecard's sections A-F and H: 27/38, median 2.1 s a sentence, 17 s to load from the cache.
+E2B had 20/38 at 1.7 s, Qwen 3.5 4B 22 or 23 at about 5 s. What it still misses: the box with
+three holes (it types a 3 and drops it), leaving a lesson when the thought is not open as it
+expects (D4, E4, H8), and running the robot (D5). One run each, and these models are greedy.
+FOR THE NEXT SCORING: local_score.html's `prefill` knows only the E2B address, and a page
+whose `fetch` has been replaced is taken for a claude.ai artifact (no local brain there), so
+put the file into the cache under its Hugging Face address before the page opens.

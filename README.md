@@ -287,7 +287,8 @@ anyone signed in to Google in Chrome. Shared at
 <https://share.gemini.google/PMWt01T1N2bT>. In Edge, the brain built into the browser is named for
 what it is: Microsoft's Aion Instruct, not Gemini Nano. And the "in this browser" brain
 can now be Google's Gemma 4 E2B (2.3 GB, run on WebGPU by LiteRT-LM), beside Qwen, Llama
-and Phi.
+and Phi; since 31 December also the larger Gemma 4 E4B (3.4 GB), which got 27 of the hand's 38
+test sentences right, the most of the models that run in the browser (E2B 20, Qwen 3.5 4B 22 or 23).
 
 **Error reports (7 November).** When the workshop runs into an error, a small
 notice asks whether to send Ken a report (Sentry); nothing is sent unless the
