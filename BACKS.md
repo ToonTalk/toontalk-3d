@@ -9383,3 +9383,11 @@ expects (D4, E4, H8), and running the robot (D5). One run each, and these models
 FOR THE NEXT SCORING: local_score.html's `prefill` knows only the E2B address, and a page
 whose `fetch` has been replaced is taken for a claude.ai artifact (no local brain there), so
 put the file into the cache under its Hugging Face address before the page opens.
+
+ONE GEMMA DOWNLOAD FOR THE WHOLE SITE, 1 January 2027 (Ken: "Yes, share it"). Harness Kit, Agent
+Kit, Ant Colony Lab and this page use the same two files from the same addresses, and Cache
+storage belongs to the site, not the page. So `gemmaCached` and `gemmaDownload` ask
+`caches.match`, which looks in every store; a new download still goes into 'tt3d-gemma'.
+"Delete the download" (`gemmaDelete`) takes the file out of every store, or it would still
+count as downloaded, and says so. Tried in Chrome with the real files, both sizes: downloaded in
+Ant Colony Lab, found here with nothing fetched, deleted here, gone from Agent Kit.

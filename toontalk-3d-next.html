@@ -25945,15 +25945,18 @@ async function localLibrary() { return localLib ??= await import(LOCAL_LIB); }
 // LiteRT-LM library instead of WebLLM -- the same file and library as Harness
 // Kit's Gemma. LiteRT-LM 0.20.1 keeps no model cache of its own, so the page
 // keeps the file in its Cache storage. Text only here: the eyes stay off.
+// A copy that Harness Kit, Agent Kit or Ant Colony Lab downloaded on the same
+// site will do (1 Jan 2027): caches.match looks in every store the site has.
 const LITERT_LIB = 'https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/+esm';
 const GEMMA_CACHE = 'tt3d-gemma';   // both sizes, each under its own address
 const isLitert = (id = localModel()) => !!localSpec(id).litert;
 async function gemmaCached(id) {
-  try { const c = await caches.open(GEMMA_CACHE); return !!(await c.match(localSpec(id).litert.url)); } catch (e) { return false; }
+  try { return !!(await caches.match(localSpec(id).litert.url)); } catch (e) { return false; }
 }
 async function gemmaDownload(g) {
+  const have = await caches.match(g.url);
+  if (have) return have;
   const c = await caches.open(GEMMA_CACHE);
-  if (await c.match(g.url)) return c;
   const res = await fetch(g.url);
   if (!res.ok || !res.body) throw new Error('the download was refused (' + res.status + ')');
   let got = 0, shown = -1;
@@ -25965,13 +25968,15 @@ async function gemmaDownload(g) {
   } }));
   navigator.storage?.persist?.().catch(() => {});
   await c.put(g.url, new Response(counted, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(g.size) } }));
-  return c;
+  return c.match(g.url);
 }
+// one copy serves every app on the site, so deleting it takes it out of every store
+async function gemmaDelete(g) { for (const name of await caches.keys()) await (await caches.open(name)).delete(g.url); }
 async function gemmaEngine(id) {
-  const g = localSpec(id).litert, c = await gemmaDownload(g);
+  const g = localSpec(id).litert, file = await gemmaDownload(g);
   localProgress({ text: 'Starting ' + g.name + ' on the graphics card (about 20 seconds)…', progress: 1 });
   const L = await import(LITERT_LIB);
-  const model = await (await c.match(g.url)).blob();
+  const model = await file.blob();
   const engine = await L.Engine.create({ model, backend: L.Backend.GPU_ARTISAN, mainExecutorSettings: { maxNumTokens: LOCAL_CONTEXT } });
   return { litert: engine, unload: () => engine.delete() };
 }
@@ -28683,9 +28688,9 @@ async function martyLocalRow() {
     try {
       const w = await localLibrary();
       if (localEngine && localLoaded === sel.value) { try { await localEngine.unload(); } catch (e) {} localEngine = null; localLoaded = ''; }
-      if (isLitert(sel.value)) await (await caches.open(GEMMA_CACHE)).delete(localSpec(sel.value).litert.url);   // this size only
+      if (isLitert(sel.value)) await gemmaDelete(localSpec(sel.value).litert);   // this size only
       else await w.deleteModelAllInfoInCache(sel.value, localAppConfig(w));
-      localNote = 'Deleted from this browser.';
+      localNote = isLitert(sel.value) ? 'Deleted from this browser, for the other apps on this site too.' : 'Deleted from this browser.';
     } catch (e) { localNote = 'Could not delete it: ' + (e?.message || e); }
     martyModeLine();
   };
